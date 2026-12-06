@@ -1,0 +1,44 @@
+# /etc/timenebule/timenebule.conf   (root:timenebule, modo 0640)
+
+[paths]
+data_dir    = /var/lib/timenebule
+# Las rutas relativas de los jobs se resuelven contra scripts_dir
+scripts_dir = /var/lib/timenebule/scripts
+# SOLO se pueden ejecutar scripts dentro de estos directorios (rutas reales, sin symlinks que escapen)
+allowed_dirs = /var/lib/timenebule/scripts
+#allowed_dirs = /var/lib/timenebule/scripts, /opt/jobs
+
+[security]
+# within: se aceptan symlinks cuyo destino REAL siga dentro de allowed_dirs
+# deny:   no se acepta ningún symlink en la ruta
+symlinks = within
+# Rechaza scripts (o su directorio) escribibles por cualquier usuario
+reject_world_writable = true
+# Intérpretes autorizados para jobs "python" (además del propio de TimeNebule)
+allowed_interpreters = python3
+# Ejecutables autorizados para jobs tipo "comando" (se ejecutan SIN shell)
+allowed_commands =
+#allowed_commands = /usr/bin/rsync, /usr/bin/curl
+# INSEGURO: permite comandos con pipes/redirecciones vía shell, sin validar rutas.
+allow_shell_jobs = false
+# Variables de entorno que heredan los jobs (todo lo demás se descarta). Admite sufijo *
+env_passthrough = PATH, LANG, LANGUAGE, LC_*, TZ, HOME, USER, LOGNAME, TMPDIR
+# Token de Telegram en archivo (0640 root:timenebule) en lugar de guardarlo en SQLite
+#telegram_token_file = /etc/timenebule/telegram.token
+
+[auth]
+# Expiración de sesión por inactividad y duración máxima absoluta
+session_idle_minutes = 30
+session_hours = 12
+min_password_length = 12
+# Poné true cuando publiques TimeNebule detrás de HTTPS (cookie con atributo Secure)
+secure_cookies = false
+# true SOLO si hay un proxy de confianza delante: se usa X-Forwarded-For (último valor) y X-Forwarded-Proto
+trust_proxy = false
+# Usuario administrador inicial y MTA local (vacío = buscar sendmail/mail en el sistema)
+bootstrap_user = admin
+#sendmail_path = /usr/sbin/sendmail
+
+[server]
+host = 127.0.0.1
+port = 8787

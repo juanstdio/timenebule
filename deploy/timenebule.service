@@ -1,0 +1,67 @@
+[Unit]
+Description=TimeNebule - scheduler y control plane de tareas
+Documentation=file:///opt/timenebule/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=timenebule
+Group=timenebule
+Environment=PYTHONPATH=/opt/timenebule
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=TIMENEBULE_CONF=/etc/timenebule/timenebule.conf
+ExecStart=/usr/bin/python3 -m timenebule
+WorkingDirectory=/var/lib/timenebule
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillMode=control-group
+
+# Directorios gestionados por systemd (creados con el dueño correcto)
+StateDirectory=timenebule
+StateDirectoryMode=0700
+ConfigurationDirectory=timenebule
+ConfigurationDirectoryMode=0750
+UMask=0077
+
+# --- Endurecimiento ---------------------------------------------------------
+# OJO: NoNewPrivileges=true impide que sudo/su eleven privilegios dentro de los jobs.
+# Ver deploy/sudoers.example para la alternativa (nodos remotos / drop-in opt-in).
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+# Directorios adicionales donde los jobs deban ESCRIBIR (el código en /opt es de sólo lectura):
+ReadWritePaths=/var/lib/timenebule
+# Directorios de scripts fuera de /var/lib/timenebule (sólo lectura) -> descomentar y ajustar:
+#ReadOnlyPaths=/opt/jobs
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+# --- Límites de recursos (heredados por los jobs) -----------------------------
+LimitNOFILE=4096
+LimitCORE=0
+TasksMax=512
+MemoryHigh=768M
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target
