@@ -1,0 +1,18 @@
+# /etc/sudoers.d/timenebule   -> instalar SIEMPRE con:  visudo -cf archivo && install -m 0440 archivo /etc/sudoers.d/timenebule
+#
+# IMPORTANTE: la unit usa NoNewPrivileges=true, que hace que sudo NO pueda elevar privilegios
+# para procesos lanzados por TimeNebule en el host local. Opciones para tareas privilegiadas:
+#
+#  A) (recomendada) Ejecutarlas como job remoto SSH en el nodo destino, donde la cuenta
+#     limitada del nodo sí puede tener la regla sudoers de abajo (Fase 4).
+#  B) (opt-in explícito) Drop-in local:  systemctl edit timenebule
+#         [Service]
+#         NoNewPrivileges=false
+#     Debilita el aislamiento: documentalo y limitá las reglas al mínimo.
+#
+# Reglas: comando exacto, sin comodines, sin shells, sin editores.
+#
+# timenebule ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx.service
+# timenebule ALL=(root) NOPASSWD: /usr/bin/systemctl reload postgresql.service
+# timenebule ALL=(root) NOPASSWD: /usr/sbin/logrotate /etc/logrotate.d/miapp
+Defaults:timenebule !requiretty, secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
